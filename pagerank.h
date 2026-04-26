@@ -21,6 +21,6 @@ int compare(const void *a, const void *b);
 double** lire_fichier(const char *nom_fichier, int *n, int *m);
 double** construire_transition(double **mat, int n);
 double* calculer_pagerank(double **mat, int n, double alpha);
-int get_classement(int noeud, Dico *top_noeuds, int n)
+int get_classement(int noeud, Dico *top_noeuds, int n);
 
 #endif
