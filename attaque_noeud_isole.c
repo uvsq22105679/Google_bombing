@@ -33,12 +33,11 @@ int main(int argc, char *argv[]) {
 
     // Valeurs de n à tester
     int *valeurs_attaquant = malloc(nb_attaquant * sizeof(int));
-    for (int i = 0; i < nb_attaquant; i++){
-        if (i == 0) {
-        valeurs_attaquant[i] = 1;
-        } else {
-            valeurs_attaquant[i] = i * 10;
-        }
+    for (int i = 1; i <= nb_attaquant+1; i++){
+        valeurs_attaquant[i] = i;
+        // } else {
+        //     valeurs_attaquant[i] = i * 10;
+        // }
     }
         
 
@@ -48,32 +47,43 @@ int main(int argc, char *argv[]) {
     // PageRank de base
     double *pi_avant = calculer_pagerank(mat, n, alpha);
     Dico *top = malloc(n * sizeof(Dico));
-    for (int i = 0; i < n; i++) { top[i].noeud = i; top[i].valeur = pi_avant[i]; }
+    for (int i = 0; i < n; i++) { top[i].noeud = i+1; top[i].valeur = pi_avant[i]; }
     qsort(top, n, sizeof(Dico), compare);
     int rang_avant = get_classement(cible, top, n);
+    for (int i = 0; i < 10; i++)
+        printf("rang %d | noeud %d | PR %.8f\n", 
+           i+1, top[i].noeud, top[i].valeur);
 
     printf("PageRank noeud %d AVANT : %.6f | rang : %d\n", cible, pi_avant[cible-1], rang_avant);
-
+    fprintf(f, "%d,%.8f,%.8f,%.4f,%d,%d\n",
+        0, pi_avant[cible-1], pi_avant[cible-1],
+        0, rang_avant, rang_avant);
     // Boucle sur les valeurs de n
-    for (int t = 0; t < nb_attaquant; t++) {
+    for (int t = 1; t < nb_attaquant+1; t++) {
         int nb_att   = valeurs_attaquant[t];
         int n_total  = n + nb_att;
 
         double **mat_attaque = ajout_noeud(cible, mat, n, nb_att);
         double *pi_apres     = calculer_pagerank(mat_attaque, n_total, alpha);
 
-        double gain = ((pi_apres[cible-1] - pi_avant[cible-1]) / pi_avant[cible-1]) * 100.0;
+        // double gain = ((pi_apres[cible-1] - pi_avant[cible-1]) / pi_avant[cible-1]) * 100.0;
+        double gain = ((pi_apres[cible-1] /pi_avant[cible-1]) );
 
         Dico *top_apres = malloc(n * sizeof(Dico));
-        for (int i = 0; i < n; i++) { top_apres[i].noeud = i; top_apres[i].valeur = pi_apres[i]; }
+        for (int i = 0; i < n; i++) { top_apres[i].noeud = i+1; top_apres[i].valeur = pi_apres[i]; }
         qsort(top_apres, n, sizeof(Dico), compare);
+        
         int rang_apres = get_classement(cible, top_apres, n);
 
-        printf("n=%3d | PR apres=%.6f | gain=+%.2f%% | rang=%d\n",
-               nb_att, pi_apres[cible-1], gain, rang_apres);
+        if (t==nb_attaquant){for (int i = 0; i < 5; i++)
+        printf("rang %d | noeud %d | PR %.8f\n", 
+           i+1, top_apres[i].noeud, top_apres[i].valeur);}
+        // printf("n=%3d | PR apres=%.6f | gain=+%.2f%% | rang=%d\n",
+        //        nb_att, pi_apres[cible-1], gain, rang_apres);
         fprintf(f, "%d,%.8f,%.8f,%.4f,%d,%d\n",
                 nb_att, pi_avant[cible-1], pi_apres[cible-1],
                 gain, rang_avant, rang_apres);
+
 
         // Liberation
         for (int i = 0; i < n_total; i++) free(mat_attaque[i]);

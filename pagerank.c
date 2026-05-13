@@ -169,11 +169,10 @@ double* calculer_pagerank(double **mat, int n, double alpha) {
 
 int get_classement(int noeud, Dico *top_noeuds, int n) {
     for (int i = 0; i < n; i++) {
-        if (top_noeuds[i].noeud == noeud - 1) {  
-            return i + 1;  
+        if (top_noeuds[i].noeud == noeud ) {  
+            return i+1 ;  
         }
     }
     return -1;  
 }
-
 
